@@ -116,6 +116,7 @@ def main():
               "--console-output", str(folder / "progress.log"), "perf/journeys.js"]
     plan = {"RUN_ID": args.run, "VUS": str(args.vus), "RATE": str(args.rate),
             "WARMUP_S": str(args.warm), "MEASURE_S": str(args.measure), "WORKLOAD_SEED": str(args.seed)}
+    runner[-1:-1] = [option for name, value in plan.items() for option in ("-e", f"{name}={value}")]
     env = dict(os.environ, **plan)
     data = {"commit": sha, "run": args.run, "generatorVersion": version, "generatorLocation": "host, outside kind",
         "targetVUs": args.vus, "rate": args.rate, "warmupSeconds": args.warm, "measureSeconds": args.measure,
