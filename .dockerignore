@@ -19,6 +19,7 @@
 !deploy/
 !deploy/gateway/
 !deploy/gateway/nginx.conf
+!deploy/gateway/catalog-cache.conf
 !deploy/gateway/start.sh
 !deploy/issuer/
 !deploy/issuer/*.mjs
