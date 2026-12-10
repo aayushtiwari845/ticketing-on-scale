@@ -1,0 +1,134 @@
+name: lastcall
+x-java-health: &java-health
+  test: ["CMD-SHELL", "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3; grep -q \"200\" <&3'"]
+  interval: 3s
+  timeout: 3s
+  start_period: 20s
+  retries: 25
+x-java-env: &java-env
+  JWT_PUBLIC_KEY: file:/run/keys/public.pem
+  RABBIT_HOST: rabbit
+  RABBIT_USER: lastcall
+  RABBIT_PASSWORD: lastcall-local
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres-local
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 35
+  rabbit:
+    image: rabbitmq:4.2.9-management-alpine
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: lastcall
+      RABBITMQ_DEFAULT_PASS: lastcall-local
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbitmq_prometheus return_per_object_metrics true"
+    volumes:
+      - rabbit:/var/lib/rabbitmq
+      - ../../observability/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  catalog:
+    image: lastcall/catalog:local
+    build: { context: ../.., dockerfile: services/catalog/Dockerfile }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/catalog
+      DB_USER: catalog
+      DB_PASSWORD: catalog-local
+    volumes: ["../../.local/keys/public.pem:/run/keys/public.pem:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck: *java-health
+    mem_limit: 450m
+    stop_grace_period: 25s
+  booking:
+    image: lastcall/booking:local
+    build: { context: ../.., dockerfile: services/booking/Dockerfile }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/booking
+      DB_USER: booking
+      DB_PASSWORD: booking-local
+    volumes: ["../../.local/keys/public.pem:/run/keys/public.pem:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck: *java-health
+    mem_limit: 600m
+    stop_grace_period: 25s
+  ticket:
+    image: lastcall/ticket:local
+    build: { context: ../.., dockerfile: services/ticket/Dockerfile }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/ticket
+      DB_USER: ticket
+      DB_PASSWORD: ticket-local
+    volumes: ["../../.local/keys/public.pem:/run/keys/public.pem:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbit: { condition: service_healthy }
+    healthcheck: *java-health
+    mem_limit: 450m
+    stop_grace_period: 25s
+  issuer:
+    image: lastcall/issuer:local
+    build: { context: ../.., dockerfile: deploy/issuer/Dockerfile }
+    user: "${LASTCALL_UID:-1000}:${LASTCALL_GID:-1000}"
+    environment:
+      JWT_PRIVATE_KEY: /run/keys/private.pem
+    volumes: ["../../.local/keys/private.pem:/run/keys/private.pem:ro"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  gateway:
+    image: lastcall/gateway:local
+    build: { context: ../.., dockerfile: deploy/gateway/Dockerfile }
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      catalog: { condition: service_healthy }
+      booking: { condition: service_healthy }
+      ticket: { condition: service_healthy }
+      issuer: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    volumes:
+      - ../../observability/prometheus-compose.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    profiles: [metrics]
+  grafana:
+    image: grafana/grafana:12.3.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: lastcall-local
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ../../observability/provisioning:/etc/grafana/provisioning:ro
+      - ../../observability/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    profiles: [metrics]
+volumes:
+  postgres:
+  rabbit:
+  prometheus:
+  grafana:

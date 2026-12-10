@@ -1,7 +1,7 @@
 FROM eclipse-temurin:21.0.11_10-jdk-jammy AS build
 WORKDIR /src
 COPY . .
-RUN sh mvnw -B -ntp -pl services/booking -am -DskipTests package
+RUN --mount=type=cache,target=/root/.m2 sh mvnw -B -ntp -pl services/booking -am -DskipTests package
 FROM eclipse-temurin:21.0.11_10-jre-jammy
 WORKDIR /app
 COPY --from=build /src/services/booking/target/booking-1.0.0-SNAPSHOT.jar /app/service.jar
