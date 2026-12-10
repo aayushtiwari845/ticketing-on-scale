@@ -67,6 +67,8 @@ spec:
           image: grafana/grafana:12.3.0
           env:
             - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+            - {name: GF_PLUGINS_PREINSTALL_DISABLED, value: "true"}
             - name: GF_SECURITY_ADMIN_PASSWORD
               valueFrom: {secretKeyRef: {name: grafana-credentials, key: password}}
           ports: [{containerPort: 3000}]
