@@ -1,4 +1,7 @@
 spring:
+  flyway:
+    connect-retries: 30
+    connect-retries-interval: 2s
   lifecycle:
     timeout-per-shutdown-phase: 20s
   security:
