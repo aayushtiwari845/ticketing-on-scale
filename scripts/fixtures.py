@@ -78,12 +78,14 @@ def seed_booking(events, run, kind):
            "INSERT INTO inventory SELECT * FROM inventory_stage ON CONFLICT DO NOTHING; COMMIT;"]
     psql("booking", "\n".join(sql), kind)
 
-def verify(events, run, kind):
+def verify(events, run, kind, databases=("catalog", "booking")):
     expected = {f"{event}/{seat}/{section}" for event, seat, section, _, _ in geometry(events)}
-    for db, table, where in [
-        ("catalog", "layout", f"event_id IN (SELECT id FROM events WHERE run_id='{run}')"),
-        ("booking", "inventory", f"run_id='{run}'"),
-    ]:
+    sources = {
+        "catalog": ("layout", f"event_id IN (SELECT id FROM events WHERE run_id='{run}')"),
+        "booking": ("inventory", f"run_id='{run}'"),
+    }
+    for db in databases:
+        table, where = sources[db]
         result = psql(db, f"SELECT event_id||'/'||seat_id||'/'||section FROM {table} WHERE {where};", kind)
         actual = set(result.splitlines())
         if actual != expected:
@@ -101,6 +103,8 @@ def main():
     events = shows(args.run, args.sections)
     if args.action in ("booking", "all"):
         seed_booking(events, args.run, args.kind)
+    if args.action == "all":
+        verify(events, args.run, args.kind, ("booking",))
     if args.action in ("catalog", "all"):
         seed_catalog(events, args.run, args.kind)
     if args.action in ("verify", "all"):
