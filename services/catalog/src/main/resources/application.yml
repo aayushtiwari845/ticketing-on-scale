@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: catalog
+  config:
+    import: classpath:platform.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/catalog}
+    username: ${DB_USER:catalog}
+    password: ${DB_PASSWORD:catalog-local}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:8}
+      minimum-idle: 1
+      connection-timeout: 2000
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
