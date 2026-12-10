@@ -1,0 +1,12 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: lastcall
+networking:
+  apiServerAddress: "127.0.0.1"
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.35.0
+    extraPortMappings:
+      - {containerPort: 30080, hostPort: 8080, listenAddress: "127.0.0.1", protocol: TCP}
+      - {containerPort: 30300, hostPort: 3000, listenAddress: "127.0.0.1", protocol: TCP}
+      - {containerPort: 30090, hostPort: 9090, listenAddress: "127.0.0.1", protocol: TCP}

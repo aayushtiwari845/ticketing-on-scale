@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: issuer
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: issuer}
+  template:
+    metadata:
+      labels: {app: issuer}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 25
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true}
+      containers:
+        - name: issuer
+          image: lastcall/issuer:local
+          imagePullPolicy: Never
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: JWT_PRIVATE_KEY, value: /run/keys/private.pem}
+          volumeMounts:
+            - {name: private-key, mountPath: /run/keys, readOnly: true}
+          resources:
+            requests: {cpu: 30m, memory: 32Mi}
+            limits: {cpu: 1000m, memory: 160Mi}
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 3
+            failureThreshold: 35
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+      volumes:
+        - name: private-key
+          secret: {secretName: jwt-private}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: issuer
+spec:
+  selector: {app: issuer}
+  ports: [{name: http, port: 8080, targetPort: http}]
