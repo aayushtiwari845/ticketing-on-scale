@@ -23,4 +23,18 @@ Use a distinct benchmark run ID for each stage. Equivalent run IDs seed geometri
 
 Reconciliation reports missing, extra and duplicate records and returns nonzero for any violation. The morning after an incident, keep the raw evidence directory for the affected run. For replay, fix the delivery failure first. On kind use `kubectl --context kind-lastcall -n lastcall port-forward service/rabbit 5673:5672` in a separate terminal, then `python scripts/replay_ticket.py --limit 10`. On Compose the broker’s operator port is already bound to loopback. A poison message can dead-letter again after replay. The replay command waits for publisher confirmation before acknowledging the dead-letter delivery.
 
+For the compact concurrency driver, install Go 1.26.12. Run this command from the repository root in PowerShell.
+
+```powershell
+go -C perf/go build -trimpath -o ../../.local/lastcall-load.exe .
+```
+
+On WSL, use this command.
+
+```bash
+go -C perf/go build -trimpath -o ../../.local/lastcall-load .
+```
+
+Select the binary with `--go-driver .local/lastcall-load.exe` (or `.local/lastcall-load` on WSL) when calling `perf/run.py`. The k6 driver remains the fixed-rate runner.
+
 Both deployments target a single physical laptop and run one PostgreSQL and one RabbitMQ instance. The kind cluster has one node. No external publishing or paid service is required. The local demo issuer provides scripted Alex and Sam identities; deploy it only inside the local demo boundary.

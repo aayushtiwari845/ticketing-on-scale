@@ -2,13 +2,13 @@
 
 Pick a seat for a live show, hold it for two minutes, confirm simulated checkout, and retrieve your ticket. Open a second browser as a different customer to compete for the same seat.
 
-![Last Call event discovery running against the Compose stack](docs/events.png)
-
 ## Run the demo
 
 With Docker Desktop using Linux containers, Node 24 and Python installed, run `node scripts/local.mjs up`. Open [Last Call](http://127.0.0.1:8080) and choose **Alex** or **Sam**. Run `node scripts/local.mjs down` to stop the stack.
 
 See the [five-minute demo](docs/demo.md), [local commands](docs/runbook.md), and [measured benchmark evidence](evidence/benchmark.md).
+
+<img src="docs/events.png" width="680" alt="Last Call event discovery running against the live stack">
 
 ## Architecture
 
@@ -32,4 +32,4 @@ Each Java 21 / Spring Boot service is independently deployable, owns its Postgre
 
 ## Verification
 
-[Last-seat tests](evidence/milestone-a.md) · [Customer journey and delivery recovery](evidence/milestone-b.md) · [Milestones and remaining work](docs/backlog.md)
+[Last-seat tests](evidence/milestone-a.md) · [Customer journey and delivery recovery](evidence/milestone-b.md) · [Kubernetes](evidence/milestone-c.md) · [Delivery and instrumentation](evidence/milestone-d.md) · [Milestones and remaining work](docs/backlog.md)
