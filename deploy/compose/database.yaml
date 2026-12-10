@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres-local
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - booking-a-pg:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  booking-a-pg:
