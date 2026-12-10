@@ -4,6 +4,8 @@ import java.util.function.Supplier;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.databind.json.JsonMapper;
 
 @Component
@@ -44,7 +46,12 @@ class CommandReplay {
             UPDATE command_results SET response_status=?, response_body=?
             WHERE owner=? AND operation=? AND command_key=?
             """).params(result.status(), body, owner, operation, key).update();
-        metrics.counter("booking.commands", "operation", operation, "status", String.valueOf(result.status())).increment();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                metrics.counter("booking.commands", "operation", operation, "status", String.valueOf(result.status())).increment();
+            }
+        });
         return new StoredResponse(result.status(), body);
     }
 }
