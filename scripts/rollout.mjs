@@ -77,8 +77,22 @@ await k('rollout', 'restart', 'deployment/postgres');
 await status('postgres');
 const restartSeconds = (Date.now() - start) / 1000;
 assert.notEqual(await postgresPod(), before);
-const receipt = await fetch(base + '/api/bookings/' + baseline.bookingId, { headers }).then(response => response.json());
-const tickets = await fetch(base + '/api/me/tickets?bookingId=' + baseline.bookingId, { headers }).then(response => response.json());
+async function recover(path) {
+  for (let attempt = 0; attempt < 25; attempt++) {
+    try {
+      const response = await fetch(base + path, { headers, signal: AbortSignal.timeout(3000) });
+      if (response.ok) return await response.json();
+      await response.body?.cancel();
+    } catch {
+      // Booking and Ticket can briefly hold stale database connections after a PostgreSQL restart.
+    }
+    await sleep(400);
+  }
+  throw new Error('The persisted resource did not become readable through the gateway: ' + path);
+}
+
+const receipt = await recover('/api/bookings/' + baseline.bookingId);
+const tickets = await recover('/api/me/tickets?bookingId=' + baseline.bookingId);
 assert.equal(receipt.id, baseline.bookingId);
 assert.deepEqual(tickets.items.map(ticket => ticket.id), [baseline.ticketId]);
 console.log(JSON.stringify({ original, rolledImage: target, replicas: 2, traffic: data,

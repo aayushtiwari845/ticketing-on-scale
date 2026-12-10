@@ -21,7 +21,7 @@ def psql(database, sql, kind=False):
         program = ["docker", "compose", "-p", "lastcall-a", "-f", "deploy/compose/database.yaml"]
     return subprocess.run(program + args + ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1",
         "-U", "postgres", "-d", database], input=sql, text=True, encoding="utf-8",
-        stdout=subprocess.PIPE, check=True, cwd=ROOT).stdout.strip()
+        stdout=subprocess.PIPE, check=True, timeout=120, cwd=ROOT).stdout.strip()
 
 def copy(table, fields, rows):
     buffer = io.StringIO()
