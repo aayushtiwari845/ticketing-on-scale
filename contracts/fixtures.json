@@ -1,0 +1,33 @@
+{
+  "namespace": "8f3218c9-6c23-4b05-8390-35286fccba16",
+  "demo": [
+    {
+      "id": "70698082-cd9f-481f-aae4-352f8e077701",
+      "title": "Afterglow",
+      "subtitle": "Electronic · Live",
+      "venue": "The Signal Hall",
+      "city": "Mumbai",
+      "startsAt": "2027-03-13T14:00:00Z",
+      "sections": [{"id":"FLOOR","name":"Main floor","rows":6,"columns":10},{"id":"RACE","name":"Last seat demo","rows":1,"columns":1}]
+    },
+    {
+      "id": "70698082-cd9f-481f-aae4-352f8e077702",
+      "title": "Blue Hour Sessions",
+      "subtitle": "Jazz · Live",
+      "venue": "Room 19",
+      "city": "Bengaluru",
+      "startsAt": "2027-03-20T13:30:00Z",
+      "sections": [{"id":"FLOOR","name":"Main floor","rows":5,"columns":10}]
+    },
+    {
+      "id": "70698082-cd9f-481f-aae4-352f8e077703",
+      "title": "Frequency Shift",
+      "subtitle": "Indie · Live",
+      "venue": "Foundry Stage",
+      "city": "Pune",
+      "startsAt": "2027-03-27T14:30:00Z",
+      "sections": [{"id":"FLOOR","name":"Main floor","rows":6,"columns":10}]
+    }
+  ],
+  "benchmark": { "rows": 8, "columns": 12, "shows": 3, "contestedSectionsPerShow": 1 }
+}
