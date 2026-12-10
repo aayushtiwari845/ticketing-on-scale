@@ -23,6 +23,18 @@ class BookingQueries {
         return Page.of(states, limit, SeatState::seatId);
     }
 
+    Optional<HoldStatus> hold(String owner, UUID id) {
+        return db.sql("""
+            SELECT h.id,h.event_id,h.seat_id,h.expires_at,statement_timestamp() AS server_time,
+                CASE WHEN b.id IS NOT NULL THEN 'CONFIRMED'
+                     WHEN i.active_hold_id=h.id AND i.hold_until>statement_timestamp() THEN 'HELD'
+                     ELSE 'EXPIRED' END AS state,
+                b.id AS booking_id
+            FROM holds h JOIN inventory i USING (event_id,seat_id)
+            LEFT JOIN bookings b ON b.hold_id=h.id WHERE h.owner=? AND h.id=?
+            """).params(owner, id).query(HoldStatus.class).optional();
+    }
+
     Optional<BookingReceipt> booking(String owner, UUID id) {
         return db.sql("""
             SELECT id,hold_id,event_id,seat_id,confirmed_at FROM bookings WHERE owner=? AND id=?

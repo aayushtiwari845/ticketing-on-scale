@@ -9,6 +9,8 @@ import jakarta.validation.constraints.Pattern;
 
 record HoldRequest(@NotNull UUID eventId, @NotNull @Pattern(regexp = "[A-Z0-9-]{1,80}") String seatId) {}
 record HoldReceipt(UUID id, UUID eventId, String seatId, OffsetDateTime expiresAt, OffsetDateTime serverTime) {}
+record HoldStatus(UUID id, UUID eventId, String seatId, OffsetDateTime expiresAt, OffsetDateTime serverTime,
+                  String state, UUID bookingId) {}
 record BookingReceipt(UUID id, UUID holdId, UUID eventId, String seatId, OffsetDateTime confirmedAt) {}
 record SeatState(String seatId, String state) {}
 record Seat(UUID activeHoldId, OffsetDateTime holdUntil, UUID soldBookingId, String runId) {}

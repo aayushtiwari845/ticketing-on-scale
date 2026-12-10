@@ -45,6 +45,12 @@ class BookingApi {
         return response(allocation.confirm(jwt.getSubject(), key, id));
     }
 
+    @GetMapping("/holds/{id}")
+    ResponseEntity<?> holdStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return queries.hold(jwt.getSubject(), id).<ResponseEntity<?>>map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.status(404).body(Map.of("code", "HOLD_NOT_FOUND")));
+    }
+
     @GetMapping("/bookings/{id}")
     ResponseEntity<?> booking(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return queries.booking(jwt.getSubject(), id).<ResponseEntity<?>>map(ResponseEntity::ok)
