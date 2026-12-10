@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: booking}
+  template:
+    metadata:
+      labels: {app: booking, metrics: spring}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsUser: 10001, runAsGroup: 10001, runAsNonRoot: true}
+      containers:
+        - name: booking
+          image: lastcall/booking:local
+          imagePullPolicy: Never
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: DB_URL, value: "jdbc:postgresql://postgres:5432/booking"}
+            - {name: DB_USER, value: booking}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: database-credentials, key: booking}}
+            - {name: DB_POOL_SIZE, value: "12"}
+            - {name: JWT_PUBLIC_KEY, value: "file:/run/keys/public.pem"}
+            - {name: RABBIT_HOST, value: rabbit}
+            - name: RABBIT_USER
+              valueFrom: {secretKeyRef: {name: rabbit-credentials, key: user}}
+            - name: RABBIT_PASSWORD
+              valueFrom: {secretKeyRef: {name: rabbit-credentials, key: password}}
+          volumeMounts:
+            - {name: public-key, mountPath: /run/keys, readOnly: true}
+          resources:
+            requests: {cpu: 150m, memory: 160Mi}
+            limits: {cpu: 1500m, memory: 600Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 3
+            failureThreshold: 35
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+      volumes:
+        - name: public-key
+          secret: {secretName: jwt-public}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking
+spec:
+  selector: {app: booking}
+  ports: [{name: http, port: 8080, targetPort: http}]

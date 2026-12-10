@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: ticket}
+  template:
+    metadata:
+      labels: {app: ticket, metrics: spring}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsUser: 10001, runAsGroup: 10001, runAsNonRoot: true}
+      containers:
+        - name: ticket
+          image: lastcall/ticket:local
+          imagePullPolicy: Never
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: DB_URL, value: "jdbc:postgresql://postgres:5432/ticket"}
+            - {name: DB_USER, value: ticket}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: database-credentials, key: ticket}}
+            - {name: DB_POOL_SIZE, value: "6"}
+            - {name: JWT_PUBLIC_KEY, value: "file:/run/keys/public.pem"}
+            - {name: RABBIT_HOST, value: rabbit}
+            - name: RABBIT_USER
+              valueFrom: {secretKeyRef: {name: rabbit-credentials, key: user}}
+            - name: RABBIT_PASSWORD
+              valueFrom: {secretKeyRef: {name: rabbit-credentials, key: password}}
+          volumeMounts:
+            - {name: public-key, mountPath: /run/keys, readOnly: true}
+          resources:
+            requests: {cpu: 150m, memory: 160Mi}
+            limits: {cpu: 1000m, memory: 450Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 3
+            failureThreshold: 35
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+      volumes:
+        - name: public-key
+          secret: {secretName: jwt-public}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket
+spec:
+  selector: {app: ticket}
+  ports: [{name: http, port: 8080, targetPort: http}]
