@@ -29,6 +29,7 @@ management:
     distribution:
       percentiles-histogram:
         http.server.requests: true
+        ticket.issuance: true
 logging:
   structured:
     format:

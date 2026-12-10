@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Last Call
+    type: file
+    editable: false
+    options: {path: /var/lib/grafana/dashboards}
