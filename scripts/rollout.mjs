@@ -44,7 +44,13 @@ assert.notEqual(original, target, 'Use a different, schema-compatible build');
 await run(kind, ['load', 'docker-image', '--name', 'lastcall', target]);
 await k('scale', 'deployment/booking', '--replicas=2');
 await status('booking');
-const baseline = JSON.parse((await run(process.execPath, ['scripts/smoke.mjs'])).stdout);
+const token = await fetch(base + '/api/demo/token', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ subject: 'demo-alex' }) }).then(result => result.json());
+const headers = { Authorization: 'Bearer ' + token.token };
+const existing = await fetch(base + '/api/me/tickets', { headers }).then(response => response.json());
+const baseline = existing.items?.[0]
+  ? { bookingId: existing.items[0].bookingId, ticketId: existing.items[0].id }
+  : JSON.parse((await run(process.execPath, ['scripts/smoke.mjs'])).stdout);
 const traffic = Array.from({ length: 4 }, poll);
 let rolloutSeconds;
 let rollbackSeconds;
@@ -71,9 +77,6 @@ await k('rollout', 'restart', 'deployment/postgres');
 await status('postgres');
 const restartSeconds = (Date.now() - start) / 1000;
 assert.notEqual(await postgresPod(), before);
-const token = await fetch(base + '/api/demo/token', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ subject: 'demo-alex' }) }).then(result => result.json());
-const headers = { Authorization: 'Bearer ' + token.token };
 const receipt = await fetch(base + '/api/bookings/' + baseline.bookingId, { headers }).then(response => response.json());
 const tickets = await fetch(base + '/api/me/tickets?bookingId=' + baseline.bookingId, { headers }).then(response => response.json());
 assert.equal(receipt.id, baseline.bookingId);
