@@ -1,10 +1,12 @@
 package dev.lastcall.catalog;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/events")
 class CatalogApi {
     private final JdbcClient db;
+    private static final CacheControl PUBLIC_METADATA = CacheControl.maxAge(Duration.ofSeconds(2)).cachePublic();
     private static final UUID BEFORE_FIXTURES = new UUID(0, 0);
     private static final String EVENT_FIELDS = "id,title,subtitle,venue,city,starts_at";
 
@@ -26,7 +29,7 @@ class CatalogApi {
         if (!run.matches("[a-z][a-z0-9-]{0,63}") || limit < 1 || limit > 100) return invalid();
         var result = db.sql("SELECT " + EVENT_FIELDS + " FROM events WHERE run_id=? AND id>? ORDER BY id LIMIT ?")
             .params(run, after == null ? BEFORE_FIXTURES : after, limit + 1).query(Event.class).list();
-        return ResponseEntity.ok(Page.of(result, limit, event -> event.id().toString()));
+        return ResponseEntity.ok().cacheControl(PUBLIC_METADATA).body(Page.of(result, limit, event -> event.id().toString()));
     }
 
     @GetMapping("/{id}")
@@ -38,7 +41,7 @@ class CatalogApi {
         var sections = db.sql("""
             SELECT id,name,rows,columns FROM sections WHERE event_id=? AND id>? ORDER BY id LIMIT ?
             """).params(id, after, limit + 1).query(Section.class).list();
-        return ResponseEntity.ok(new Detail(event.get(), Page.of(sections, limit, Section::id)));
+        return ResponseEntity.ok().cacheControl(PUBLIC_METADATA).body(new Detail(event.get(), Page.of(sections, limit, Section::id)));
     }
 
     @GetMapping("/{id}/sections/{section}/layout")
@@ -49,7 +52,7 @@ class CatalogApi {
             SELECT seat_id,row_number,column_number FROM layout WHERE event_id=? AND section=? AND seat_id>?
             ORDER BY seat_id LIMIT ?
             """).params(id, section, after, limit + 1).query(LayoutSeat.class).list();
-        return ResponseEntity.ok(Page.of(result, limit, LayoutSeat::seatId));
+        return ResponseEntity.ok().cacheControl(PUBLIC_METADATA).body(Page.of(result, limit, LayoutSeat::seatId));
     }
 
     private ResponseEntity<Map<String, String>> invalid() {
