@@ -24,7 +24,7 @@ def run_stage(name, users, duration, args):
     return json.loads(reports[0].read_text(encoding="utf-8"))
 
 def runtime_passed(summary):
-    required = ("fullMeasurement", "activePlateau", "confirmationsEachMinute", "unexpectedErrorsUnderOnePercent",
+    required = ("driverExitZero", "fullMeasurement", "activePlateau", "confirmationsEachMinute", "unexpectedErrorsUnderOnePercent",
                 "freshInventoryAvailable", "routeAndTicketP95", "zeroDroppedIterations", "reconciliationAndDrain")
     return all(summary["checks"].get(check, False) for check in required)
 

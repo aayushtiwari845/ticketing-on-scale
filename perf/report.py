@@ -124,6 +124,7 @@ def summarize(folder):
     reconciliation = json.loads(reconcile_path.read_text()) if reconcile_path.exists() and reconcile_path.stat().st_size else {}
     minutes = math.ceil(planned / 60)
     checks = {
+        "driverExitZero": (folder / "k6-exit.txt").read_text().strip() == "0",
         "fullMeasurement": actual >= planned - 3,
         "successfulAuthenticatedProgress": identity_count == target if not metadata["rate"] else identity_count > 0,
         "activePlateau": min_vus == target if not metadata["rate"] else True,
@@ -136,7 +137,7 @@ def summarize(folder):
             reconciliation.get("drainSeconds", float("inf")) <= 60,
     }
     return {
-        "passed": all(checks.values()) and (folder / "k6-exit.txt").read_text().strip() == "0",
+        "passed": all(checks.values()),
         "checks": checks, "configuredVUs": target, "minimumSampledActiveVUs": min_vus, "maximumSampledActiveVUs": max_vus,
         "distinctStarted": len(started), "distinctEnteringPlateau": len(workers), "distinctAuthenticatedProgress": identity_count,
         "identitiesProgressingByMinute": {minute: len(progress[minute]) for minute in range(minutes)},

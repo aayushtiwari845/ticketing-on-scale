@@ -103,7 +103,10 @@ def main():
         parser.error("Synthetic credentials expire before the planned workload ends")
 
     sha = output(["git", "rev-parse", "HEAD"])
-    folder = ROOT / "evidence" / "runs" / sha / args.run
+    runs = ROOT / "evidence" / "runs"
+    if any(runs.glob(f"*/{args.run}")):
+        parser.error("Choose a fresh run ID to keep the fixture and artifacts isolated")
+    folder = runs / sha / args.run
     folder.mkdir(parents=True, exist_ok=False)
     version = output([args.go_driver, "-version"] if args.go_driver else [args.k6, "version"])
     for file in ("perf/journeys.js", "contracts/fixtures.json"):
