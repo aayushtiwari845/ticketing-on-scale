@@ -50,17 +50,27 @@ def geometry(events):
                 for column in range(1, section["columns"] + 1):
                     yield (event["id"], f'{section["id"]}-R{row:02d}-C{column:02d}', section["id"], row, column)
 
+def utf8_hex(text):
+    return text.encode("utf-8").hex()
+
 def seed_catalog(events, run, kind):
     statements = [
         "BEGIN; CREATE TEMP TABLE event_stage (LIKE events); CREATE TEMP TABLE section_stage (LIKE sections);",
         "CREATE TEMP TABLE layout_stage (LIKE layout);",
         copy("event_stage", "id,title,subtitle,venue,city,starts_at,run_id", (
-            (e["id"], e["title"], e["subtitle"], e["venue"], e["city"], e["startsAt"], run) for e in events)),
+            (e["id"], *(utf8_hex(e[field]) for field in ("title", "subtitle", "venue", "city")), e["startsAt"], run) for e in events)),
         copy("section_stage", "event_id,id,name,rows,columns", (
-            (e["id"], s["id"], s["name"], s["rows"], s["columns"]) for e in events for s in e["sections"])),
+            (e["id"], s["id"], utf8_hex(s["name"]), s["rows"], s["columns"]) for e in events for s in e["sections"])),
         copy("layout_stage", "event_id,seat_id,section,row_number,column_number", geometry(events)),
-        "INSERT INTO events SELECT * FROM event_stage ON CONFLICT DO NOTHING;",
-        "INSERT INTO sections SELECT * FROM section_stage ON CONFLICT DO NOTHING;",
+        """INSERT INTO events
+            SELECT id,convert_from(decode(title,'hex'),'UTF8'),convert_from(decode(subtitle,'hex'),'UTF8'),
+                convert_from(decode(venue,'hex'),'UTF8'),convert_from(decode(city,'hex'),'UTF8'),starts_at,run_id
+            FROM event_stage ON CONFLICT (id) DO UPDATE SET title=excluded.title,subtitle=excluded.subtitle,
+                venue=excluded.venue,city=excluded.city,starts_at=excluded.starts_at
+            WHERE events.run_id=excluded.run_id;""",
+        """INSERT INTO sections
+            SELECT event_id,id,convert_from(decode(name,'hex'),'UTF8'),rows,columns
+            FROM section_stage ON CONFLICT (event_id,id) DO UPDATE SET name=excluded.name;""",
         "INSERT INTO layout SELECT * FROM layout_stage ON CONFLICT DO NOTHING; COMMIT;",
     ]
     psql("catalog", "\n".join(statements), kind)
