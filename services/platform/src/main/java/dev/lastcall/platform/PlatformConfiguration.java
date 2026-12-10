@@ -2,6 +2,7 @@ package dev.lastcall.platform;
 
 import java.util.UUID;
 import java.util.regex.Pattern;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,6 +33,7 @@ public class PlatformConfiguration {
         return http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**",
                     "/actuator/prometheus", "/api/events", "/api/events/**").permitAll()
                 .requestMatchers("/api/**").authenticated()
