@@ -12,6 +12,10 @@ Observe operating-system memory pressure, process use and transport errors as VU
 
 Use `--rate <journeys-per-second>` with a large enough worker reserve. Compare one and two Booking replicas with identical rate, fixture size, duration, workload seed and per-pod limits. Record dropped starts separately from HTTP failures. Stop on sustained threshold breaches, generator or host exhaustion, exhausted fresh inventory or any reconciliation failure. The planned thresholds are read p95 ≤ 300 ms, successful write p95 ≤ 750 ms, ticket issuance p95 ≤ 5 s, unexpected HTTP errors < 1%, no dropped starts for fixed rate, successful confirmations in every measured minute, and no discrepancies after a 60-second drain.
 
+For a one-replica sample run `python perf/run.py rate150-one --kind --rate 150 --vus 1850 --warm 20 --measure 60`. Scale with `kubectl --context kind-lastcall -n lastcall scale deployment/booking --replicas=2`, wait for the rollout, and run the identical stage with run ID `rate150-two`. Scale back to one afterward.
+
+The controlled Ticket outage uses `python perf/run.py ticket-outage --kind --rate 35 --vus 550 --warm 20 --measure 90 --ticket-outage-seconds 20`. The runner stops the worker after warm-up and restores it before reconciliation. The report keeps the normal-operation thresholds visible during this separate experiment.
+
 During a separate moderate-load test, stop and restore the Ticket worker. Confirmations should continue, tickets may be delayed, and reconciliation must be clean after recovery. Label outage latency separately from the normal-operation thresholds.
 
 ## Evidence
