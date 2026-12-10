@@ -28,7 +28,7 @@ public class PlatformConfiguration {
     private static final Pattern REQUEST_ID = Pattern.compile("[A-Za-z0-9._-]{1,80}");
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http) {
+    SecurityFilterChain security(HttpSecurity http, JwtDecoder decoder) {
         return http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
@@ -36,7 +36,7 @@ public class PlatformConfiguration {
                     "/actuator/prometheus", "/api/events", "/api/events/**").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
-            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}).authenticationEntryPoint((request, response, error) -> {
+            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.decoder(decoder)).authenticationEntryPoint((request, response, error) -> {
                 response.setStatus(401);
                 response.setHeader("WWW-Authenticate", "Bearer");
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -53,6 +53,18 @@ public class PlatformConfiguration {
                 && jwt.getSubject().length() <= 120 && jwt.getAudience() != null && jwt.getAudience().contains(audience)
                 ? OAuth2TokenValidatorResult.success()
                 : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token")));
+    }
+
+    @Bean
+    JwtDecoder jwtDecoder(
+            @Value("${spring.security.oauth2.resourceserver.jwt.public-key-location}") org.springframework.core.io.Resource publicKey,
+            OAuth2TokenValidator<Jwt> ticketTokenValidator) throws IOException {
+        try (var input = publicKey.getInputStream()) {
+            var rsa = org.springframework.security.converter.RsaKeyConverters.x509().convert(input);
+            var decoder = NimbusJwtDecoder.withPublicKey(rsa).build();
+            decoder.setJwtValidator(ticketTokenValidator);
+            return decoder;
+        }
     }
 
     @Bean
