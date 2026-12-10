@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "checks": {
+    "driverExitZero": true,
+    "fullMeasurement": true,
+    "successfulAuthenticatedProgress": true,
+    "activePlateau": true,
+    "confirmationsEachMinute": true,
+    "unexpectedErrorsUnderOnePercent": true,
+    "freshInventoryAvailable": true,
+    "routeAndTicketP95": true,
+    "zeroDroppedIterations": true,
+    "reconciliationAndDrain": true
+  },
+  "configuredVUs": 960,
+  "minimumSampledActiveVUs": 793,
+  "maximumSampledActiveVUs": 821,
+  "distinctStarted": 960,
+  "distinctEnteringPlateau": 960,
+  "distinctAuthenticatedProgress": 761,
+  "identitiesProgressingByMinute": {
+    "0": 761
+  },
+  "offeredJourneysPerSecond": 80,
+  "measuredWindowRequestSpanSeconds": 59.995,
+  "measuredHTTPRequestsPerSecond": 229.117,
+  "successfulConfirmationsPerSecond": 6.617,
+  "completedJourneysPerSecond": 78.5,
+  "peakInFlightHttp": 12,
+  "peakInFlightApproximate": true,
+  "confirmationsByMinute": {
+    "0": 397
+  },
+  "unexpectedErrorRate": 0.0,
+  "errorsByClass": {},
+  "counts": {
+    "warmup": {
+      "started:account": 320,
+      "started:discover": 1120,
+      "requests": 3804,
+      "started:book": 160,
+      "completed:account": 263,
+      "completed:discover": 736,
+      "confirmations": 87,
+      "conflicts": 16,
+      "completed:book": 63
+    },
+    "measured": {
+      "started:account": 960,
+      "requests": 13747,
+      "completed:discover": 3349,
+      "started:discover": 3360,
+      "started:book": 480,
+      "confirmations": 397,
+      "completed:account": 962,
+      "completed:book": 399,
+      "conflicts": 88
+    },
+    "drain": {
+      "started:account": 1,
+      "requests": 791,
+      "completed:discover": 395,
+      "confirmations": 46,
+      "completed:account": 56,
+      "completed:book": 68,
+      "conflicts": 6
+    },
+    "all": {}
+  },
+  "routeLatencies": {
+    "bookings/success": {
+      "samples": 960,
+      "p95Ms": 7.103,
+      "p99Ms": 19.944
+    },
+    "availability/success": {
+      "samples": 3829,
+      "p95Ms": 5.577,
+      "p99Ms": 8.321
+    },
+    "events/success": {
+      "samples": 3360,
+      "p95Ms": 2.848,
+      "p99Ms": 6.899
+    },
+    "detail/success": {
+      "samples": 3360,
+      "p95Ms": 3.009,
+      "p99Ms": 7.857
+    },
+    "hold/success": {
+      "samples": 392,
+      "p95Ms": 23.64,
+      "p99Ms": 30.165
+    },
+    "confirm/success": {
+      "samples": 397,
+      "p95Ms": 29.317,
+      "p99Ms": 37.449
+    },
+    "tickets/success": {
+      "samples": 879,
+      "p95Ms": 8.571,
+      "p99Ms": 12.139
+    },
+    "issuance/success": {
+      "samples": 399,
+      "p95Ms": 140.0,
+      "p99Ms": 154.0
+    },
+    "booking/success": {
+      "samples": 482,
+      "p95Ms": 5.656,
+      "p99Ms": 8.3
+    },
+    "hold/conflict": {
+      "samples": 88,
+      "p95Ms": 22.859,
+      "p99Ms": 32.438
+    }
+  },
+  "reconciliation": {
+    "run": "fixed-80-one",
+    "bookings": 530,
+    "tickets": 530,
+    "ticketLagP95Ms": 137.894,
+    "activeHolds": 0,
+    "violations": {
+      "duplicate_confirmed_seats": 0,
+      "duplicate_live_holds": 0,
+      "live_hold_pointer_mismatches": 0,
+      "sold_seats_without_matching_booking": 0,
+      "bookings_without_matching_sold_seat": 0,
+      "booking_hold_mismatches": 0,
+      "missing_tickets": 0,
+      "extra_tickets": 0,
+      "duplicate_tickets": 0,
+      "ticket_owner_or_seat_mismatches": 0,
+      "unpublished_or_missing_outbox": 0
+    },
+    "drainSeconds": 1.062,
+    "passed": true
+  }
+}
