@@ -21,6 +21,7 @@ spec:
           ports: [{name: http, containerPort: 8080}]
           env:
             - {name: UPSTREAM_SUFFIX, value: ".lastcall.svc.cluster.local"}
+            - {name: BOOKING_UPSTREAM_HOST, value: booking-peers}
           resources:
             requests: {cpu: 30m, memory: 32Mi}
             limits: {cpu: 1000m, memory: 160Mi}

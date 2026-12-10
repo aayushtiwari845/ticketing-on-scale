@@ -21,6 +21,9 @@ spec:
         - name: booking
           image: lastcall/booking:local
           imagePullPolicy: Never
+          lifecycle:
+            preStop:
+              exec: {command: ["sleep", "5"]}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
           ports: [{name: http, containerPort: 8080}]
           env:
@@ -61,5 +64,14 @@ kind: Service
 metadata:
   name: booking
 spec:
+  selector: {app: booking}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-peers
+spec:
+  clusterIP: None
   selector: {app: booking}
   ports: [{name: http, port: 8080, targetPort: http}]
