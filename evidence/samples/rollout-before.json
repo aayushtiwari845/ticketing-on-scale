@@ -1,0 +1,1 @@
+{"original":"lastcall/booking:cacc596f1ba7","rolledImage":"lastcall/booking:bd49cfe2e7ee","replicas":2,"traffic":{"requests":2069,"errors":5,"statuses":{"200":2064,"502":5}},"rolloutSeconds":23.727,"rollbackSeconds":25.829,"postgresRestartSeconds":4.369,"receiptAndTicketPersisted":true}

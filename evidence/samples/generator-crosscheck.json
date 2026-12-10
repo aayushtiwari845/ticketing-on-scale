@@ -1,0 +1,160 @@
+{
+  "runs": [
+    {
+      "run": "go100",
+      "driver": "go",
+      "users": 100,
+      "offered": 0,
+      "initialRssBytes": 44163072,
+      "peakRssBytes": 49405952,
+      "minimumHostAvailableBytes": 2983796736,
+      "peakHostCpuPercent": 46.6,
+      "confirmedPerSecond": 1.0,
+      "httpPerSecond": 28.333,
+      "gates": {
+        "fullMeasurement": true,
+        "successfulAuthenticatedProgress": false,
+        "activePlateau": true,
+        "confirmationsEachMinute": true,
+        "unexpectedErrorsUnderOnePercent": true,
+        "freshInventoryAvailable": true,
+        "routeAndTicketP95": true,
+        "zeroDroppedIterations": true,
+        "reconciliationAndDrain": true
+      },
+      "passed": false,
+      "applicationPeaks": {
+        "booking_cpu": 0.02857142857142857,
+        "catalog_cpu": 0.04090909090909091,
+        "ticket_cpu": 0.05333333333333334,
+        "booking_pool_pending": 0.0,
+        "booking_pool_wait_seconds": 4.750608982034666e-05,
+        "outbox_age": 0.024342,
+        "outbox_pending": 1.0,
+        "queue_backlog": 0.0,
+        "ticket_lag": 0.13038293482857144
+      }
+    },
+    {
+      "run": "go500",
+      "driver": "go",
+      "users": 500,
+      "offered": 0,
+      "initialRssBytes": 46510080,
+      "peakRssBytes": 58507264,
+      "minimumHostAvailableBytes": 3369406464,
+      "peakHostCpuPercent": 40.6,
+      "confirmedPerSecond": 4.183,
+      "httpPerSecond": 142.65,
+      "gates": {
+        "fullMeasurement": true,
+        "successfulAuthenticatedProgress": false,
+        "activePlateau": true,
+        "confirmationsEachMinute": true,
+        "unexpectedErrorsUnderOnePercent": true,
+        "freshInventoryAvailable": true,
+        "routeAndTicketP95": true,
+        "zeroDroppedIterations": true,
+        "reconciliationAndDrain": true
+      },
+      "passed": false,
+      "applicationPeaks": {
+        "booking_cpu": 0.06933333333333333,
+        "catalog_cpu": 0.086,
+        "ticket_cpu": 0.09375,
+        "booking_pool_pending": 0.0,
+        "booking_pool_wait_seconds": 3.303794594594472e-05,
+        "outbox_age": 0.140991,
+        "outbox_pending": 2.0,
+        "queue_backlog": 1.0,
+        "ticket_lag": 0.22201848942499994
+      }
+    },
+    {
+      "run": "cal100",
+      "driver": "k6",
+      "users": 100,
+      "offered": 0,
+      "initialRssBytes": 90312704,
+      "peakRssBytes": 122585088,
+      "minimumHostAvailableBytes": 3558117376,
+      "peakHostCpuPercent": 37.8,
+      "confirmedPerSecond": 0.967,
+      "httpPerSecond": 28.467,
+      "gates": {
+        "fullMeasurement": true,
+        "successfulAuthenticatedProgress": false,
+        "activePlateau": true,
+        "confirmationsEachMinute": true,
+        "unexpectedErrorsUnderOnePercent": true,
+        "freshInventoryAvailable": true,
+        "routeAndTicketP95": true,
+        "zeroDroppedIterations": true,
+        "reconciliationAndDrain": true
+      },
+      "passed": false,
+      "applicationPeaks": {
+        "booking_cpu": 0.18266666666666667,
+        "catalog_cpu": 0.09782608695652174,
+        "ticket_cpu": 0.06666666666666667,
+        "booking_pool_pending": 0.0,
+        "booking_pool_wait_seconds": 3.9022670339879776e-05,
+        "outbox_age": 0.075949,
+        "outbox_pending": 1.0,
+        "queue_backlog": 1.0,
+        "ticket_lag": 2.3030338821952503
+      }
+    },
+    {
+      "run": "cal500-retry",
+      "driver": "k6",
+      "users": 500,
+      "offered": 0,
+      "initialRssBytes": 198852608,
+      "peakRssBytes": 378335232,
+      "minimumHostAvailableBytes": 2955563008,
+      "peakHostCpuPercent": 57.5,
+      "confirmedPerSecond": 4.217,
+      "httpPerSecond": 142.8,
+      "gates": {
+        "fullMeasurement": true,
+        "successfulAuthenticatedProgress": false,
+        "activePlateau": true,
+        "confirmationsEachMinute": true,
+        "unexpectedErrorsUnderOnePercent": true,
+        "freshInventoryAvailable": true,
+        "routeAndTicketP95": true,
+        "zeroDroppedIterations": true,
+        "reconciliationAndDrain": true
+      },
+      "passed": false,
+      "applicationPeaks": {
+        "booking_cpu": 0.288,
+        "catalog_cpu": 0.294,
+        "ticket_cpu": 0.15833333333333333,
+        "booking_pool_pending": 0.0,
+        "booking_pool_wait_seconds": 2.3517139610389603e-05,
+        "outbox_age": 0.094428,
+        "outbox_pending": 3.0,
+        "queue_backlog": 0.0,
+        "ticket_lag": 0.14708025907499997
+      }
+    }
+  ],
+  "generatorProjection": {
+    "go": {
+      "incrementalBytesPerUser": 22753,
+      "projectedGeneratorRssBytes": 274663424,
+      "projectedUsers": 10000,
+      "hostAvailableAtHighSampleBytes": 3369406464,
+      "projectionFitsWith1GiBHeadroom": true
+    },
+    "k6": {
+      "incrementalBytesPerUser": 639375,
+      "projectedGeneratorRssBytes": 6452401152,
+      "projectedUsers": 10000,
+      "hostAvailableAtHighSampleBytes": 2955563008,
+      "projectionFitsWith1GiBHeadroom": false
+    }
+  }
+}
