@@ -33,8 +33,12 @@ def summarize(folder):
     progress = defaultdict(set)
     workers = set()
     started = set()
+    scenario_start = None
     log = folder / "progress.log"
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if log.is_file() else []:
+        clock = re.search(r"\bscenario_start (\d+)\b", line)
+        if clock:
+            scenario_start = int(clock[1]) / 1000
         match = re.search(r"\bprogress (\d+) (synthetic-\d+)\b", line)
         if match:
             progress[int(match[1])].add(match[2])
@@ -56,9 +60,9 @@ def summarize(folder):
             metric, data = item["metric"], item["data"]
             tags, value = data.get("tags") or {}, data["value"]
             phase = tags.get("phase")
-            if metric == "vus" and first_start is not None:
-                second = timestamp(data["time"]) - first_start
-                if skip + 2 <= second < skip + planned:
+            if metric == "vus" and (scenario_start is not None or first_start is not None):
+                second = timestamp(data["time"]) - (scenario_start or first_start)
+                if skip + 1 <= second < skip + planned:
                     min_vus = int(value) if min_vus is None else min(min_vus, int(value))
                     max_vus = max(max_vus, int(value))
             if metric == "dropped_iterations":
@@ -70,6 +74,8 @@ def summarize(folder):
                 counts[phase]["started:" + tags["journey"]] += int(value)
             if metric == "journey_completed":
                 counts[phase]["completed:" + tags["journey"]] += int(value)
+            if metric == "inflight_peak":
+                peak = int(value)
             if metric == "request_started":
                 inflight += int(value)
                 if phase == "measured":
@@ -88,7 +94,8 @@ def summarize(folder):
             if metric == "confirm_success":
                 counts[phase]["confirmations"] += int(value)
                 if phase == "measured" and first_measured is not None:
-                    minute = max(0, math.floor((timestamp(data["time"]) - first_measured) / 60))
+                    minute_start = scenario_start + skip if scenario_start else first_measured
+                    minute = max(0, math.floor((timestamp(data["time"]) - minute_start) / 60))
                     windows[minute] += int(value)
             if metric == "unexpected_error" and value:
                 counts[phase]["errors"] += 1
@@ -137,7 +144,7 @@ def summarize(folder):
         "measuredHTTPRequestsPerSecond": requests_per_second,
         "successfulConfirmationsPerSecond": round(stats["confirmations"] / planned, 3),
         "completedJourneysPerSecond": round(sum(v for k, v in stats.items() if k.startswith("completed:")) / planned, 3),
-        "peakInFlightApproximate": peak, "confirmationsByMinute": {m: windows[m] for m in range(minutes)},
+        "peakInFlightHttp": peak, "peakInFlightApproximate": metadata.get("driver") != "go", "confirmationsByMinute": {m: windows[m] for m in range(minutes)},
         "unexpectedErrorRate": round(error_rate, 6), "errorsByClass": dict(failure), "counts": counts,
         "routeLatencies": routes, "reconciliation": reconciliation,
     }

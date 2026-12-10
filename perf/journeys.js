@@ -124,6 +124,7 @@ export default function () {
   const random = randomStream(number);
   const think = () => sleep(2 + random() * 3);
   if (!shown) {
+    if (exec.vu.idInTest === 1) console.log('scenario_start ' + exec.scenario.startTime);
     console.log('started ' + user.subject);
     sleep(random() * 0.75);
     shown = true;

@@ -80,6 +80,7 @@ def main():
     parser.add_argument("--sections", type=int, default=100)
     parser.add_argument("--seed", type=int, default=271)
     parser.add_argument("--k6", default=os.environ.get("K6", "k6"))
+    parser.add_argument("--go-driver", help="Path to the compiled Go closed-model driver")
     parser.add_argument("--kind", action="store_true")
     parser.add_argument("--ticket-outage-seconds", type=int, default=0)
     args = parser.parse_args()
@@ -88,6 +89,8 @@ def main():
     if args.ticket_outage_seconds and (not args.kind or not args.rate or not 5 <= args.ticket_outage_seconds <= args.measure - 45):
         parser.error("Outage requires an independent fixed-rate kind run and at least 45 unaffected seconds")
 
+    if args.go_driver and args.rate:
+        parser.error("Use k6 for fixed-rate experiments")
     credentials = ROOT / ".local" / "credentials.json"
     if not credentials.exists():
         parser.error("Generate the synthetic credentials with node scripts/credentials.mjs")
@@ -102,9 +105,11 @@ def main():
     sha = output(["git", "rev-parse", "HEAD"])
     folder = ROOT / "evidence" / "runs" / sha / args.run
     folder.mkdir(parents=True, exist_ok=False)
-    version = output([args.k6, "version"])
+    version = output([args.go_driver, "-version"] if args.go_driver else [args.k6, "version"])
     for file in ("perf/journeys.js", "contracts/fixtures.json"):
         shutil.copy(ROOT / file, folder)
+    if args.go_driver:
+        shutil.copytree(ROOT / "perf/go", folder / "go-driver")
     kind = ["--kind"] if args.kind else []
     kubectl = ["kubectl", "--context", "kind-lastcall", "-n", "lastcall"]
     deploy = kubectl + ["get", "deploy", "-o", "json"]
@@ -133,9 +138,13 @@ def main():
             "WARMUP_S": str(args.warm), "MEASURE_S": str(args.measure), "WORKLOAD_SEED": str(args.seed)}
     if args.ticket_outage_seconds:
         plan["TICKET_OUTAGE"] = "1"
-    runner[-1:-1] = [option for name, value in plan.items() for option in ("-e", f"{name}={value}")]
+    if args.go_driver:
+        runner = [args.go_driver]
+        plan["OUT_DIR"] = str(folder)
+    else:
+        runner[-1:-1] = [option for name, value in plan.items() for option in ("-e", f"{name}={value}")]
     env = dict(os.environ, **plan)
-    data = {"commit": sha, "run": args.run, "generatorVersion": version, "generatorLocation": "host, outside kind",
+    data = {"commit": sha, "workingTreeStatus": output(["git", "status", "--porcelain"]), "run": args.run, "generatorVersion": version, "driver": "go" if args.go_driver else "k6", "generatorLocation": "host, outside kind",
         "targetVUs": args.vus, "rate": args.rate, "warmupSeconds": args.warm, "measureSeconds": args.measure,
         "kind": args.kind, "sectionsPerShow": args.sections, "imageIDs": images, "deployments": spec, "host": host,
         "command": runner, "parameters": plan, "ticketOutageSeconds": args.ticket_outage_seconds, "baseUrl": env.get("BASE_URL", "http://127.0.0.1:8080")}
