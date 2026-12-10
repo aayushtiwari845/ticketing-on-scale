@@ -15,7 +15,7 @@ See the [five-minute demo](docs/demo.md), [local commands](docs/runbook.md), and
 ```mermaid
 flowchart LR
   Browser["React / TypeScript"] --> Gateway["NGINX gateway"]
-  Driver["k6 on the host"] --> Gateway
+  Driver["k6 / Go driver on host"] --> Gateway
   Gateway --> Catalog
   Gateway --> Booking
   Gateway --> Ticket
@@ -32,4 +32,6 @@ Each Java 21 / Spring Boot service is independently deployable, owns its Postgre
 
 ## Verification
 
-[Last-seat tests](evidence/milestone-a.md) · [Customer journey and delivery recovery](evidence/milestone-b.md) · [Kubernetes](evidence/milestone-c.md) · [Delivery and instrumentation](evidence/milestone-d.md) · [Milestones and remaining work](docs/backlog.md)
+[Last-seat tests](evidence/milestone-a.md) · [Customer journey and delivery recovery](evidence/milestone-b.md) · [Kubernetes](evidence/milestone-c.md) · [Delivery and instrumentation](evidence/milestone-d.md) · [Benchmark report](evidence/benchmark.md) · [Milestones and remaining work](docs/backlog.md)
+
+Verified headline run ([`scale2-10000-full`](evidence/samples/scale2-10000-full.json)): sustained 10,000 concurrent simulated users at 2,855.1 HTTP requests/s for 5 minutes on a 14-core i7-13650HX laptop (`kind`, 2 Booking replicas), with 0 duplicate bookings across 26,605 confirmations and 26,605 reconciled tickets.
