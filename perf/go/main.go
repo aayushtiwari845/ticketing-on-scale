@@ -32,6 +32,27 @@ type show struct {
 	Sections []section `json:"sections"`
 }
 
+type latencyGate struct {
+	limit float64
+	total atomic.Uint64
+	late  atomic.Uint64
+}
+
+func (gate *latencyGate) record(value float64) {
+	gate.total.Add(1)
+	if value > gate.limit {
+		gate.late.Add(1)
+	}
+}
+
+func latencyGates() map[string]*latencyGate {
+	return map[string]*latencyGate{
+		"events": {limit: 300}, "detail": {limit: 300}, "availability": {limit: 300},
+		"bookings": {limit: 300}, "booking": {limit: 300}, "tickets": {limit: 300},
+		"hold": {limit: 750}, "confirm": {limit: 750}, "issuance": {limit: 5000},
+	}
+}
+
 type driver struct {
 	start, plateau, end time.Time
 	run, base           string
@@ -45,6 +66,7 @@ type driver struct {
 	measuredPeak        atomic.Int64
 	measuredTotal       atomic.Uint64
 	measuredErrors      atomic.Uint64
+	latencyGates        map[string]*latencyGate
 }
 
 func main() {
@@ -98,7 +120,7 @@ func run() error {
 	start := time.Now()
 	plateau := start.Add(time.Duration(warm) * time.Second)
 	end := plateau.Add(time.Duration(measure) * time.Second)
-	d := &driver{start: start, plateau: plateau, end: end, run: runID, base: base, shows: shows, metrics: metrics,
+	d := &driver{latencyGates: latencyGates(), start: start, plateau: plateau, end: end, run: runID, base: base, shows: shows, metrics: metrics,
 		seed: uint64(number("WORKLOAD_SEED")), client: &http.Client{Transport: transport, Timeout: 5 * time.Second,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	metrics.log(fmt.Sprintf("scenario_start %d", start.UnixMilli()))
@@ -144,15 +166,25 @@ func (d *driver) sample(ctx context.Context, cancel context.CancelFunc) {
 			if now.Before(d.plateau.Add(time.Minute)) || now.After(d.end) {
 				continue
 			}
+			reason := ""
 			total := d.measuredTotal.Load()
 			if total > 0 && float64(d.measuredErrors.Load())/float64(total) >= 0.01 {
+				reason = "sustained unexpected errors exceeded 1%"
+			}
+			for route, gate := range d.latencyGates {
+				if samples := gate.total.Load(); samples >= 100 && gate.late.Load()*20 > samples {
+					reason = "sustained p95 threshold breach for " + route
+					break
+				}
+			}
+			if reason == "" {
+				badSamples = 0
+			} else {
 				badSamples++
 				if badSamples == 5 {
-					d.metrics.log("aborted: sustained unexpected errors exceeded 1%")
+					d.metrics.log("aborted: " + reason)
 					cancel()
 				}
-			} else {
-				badSamples = 0
 			}
 		}
 	}

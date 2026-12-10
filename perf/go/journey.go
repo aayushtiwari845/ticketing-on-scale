@@ -249,7 +249,12 @@ func (s *session) book(number, bucket uint64) bool {
 			issued, e1 := time.Parse(time.RFC3339Nano, tickets.Items[0].IssuedAt)
 			confirmed, e2 := time.Parse(time.RFC3339Nano, receipt.ConfirmedAt)
 			if e1 == nil && e2 == nil {
-				d.metrics.emit(point{Metric: "ticket_issuance_ms", Value: float64(issued.Sub(confirmed).Milliseconds()), Phase: d.phase(time.Now())})
+				latency := float64(issued.Sub(confirmed).Milliseconds())
+				phase := d.phase(time.Now())
+				d.metrics.emit(point{Metric: "ticket_issuance_ms", Value: latency, Phase: phase})
+				if phase == "measured" {
+					d.latencyGates["issuance"].record(latency)
+				}
 				return true
 			}
 		}
@@ -343,6 +348,9 @@ func (s *session) api(c call) (reply, bool) {
 		outcome, unexpected = "error", 1
 	}
 	if phase == "measured" {
+		if outcome == "success" {
+			d.latencyGates[c.route].record(elapsed)
+		}
 		d.measuredTotal.Add(1)
 		if unexpected == 1 {
 			d.measuredErrors.Add(1)
