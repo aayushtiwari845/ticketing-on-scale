@@ -1,9 +1,11 @@
+.local/
 target/
 node_modules/
 dist/
 playwright-report/
 test-results/
-.local/
+__pycache__/
+*.pyc
 evidence/runs/
 *.log
 *.pem
