@@ -1,0 +1,169 @@
+{
+  "passed": false,
+  "checks": {
+    "driverExitZero": true,
+    "fullMeasurement": false,
+    "successfulAuthenticatedProgress": false,
+    "activePlateau": true,
+    "confirmationsEachMinute": false,
+    "unexpectedErrorsUnderOnePercent": true,
+    "freshInventoryAvailable": true,
+    "routeAndTicketP95": false,
+    "zeroDroppedIterations": true,
+    "reconciliationAndDrain": true
+  },
+  "configuredVUs": 10000,
+  "minimumSampledActiveVUs": 10000,
+  "maximumSampledActiveVUs": 10000,
+  "distinctStarted": 10000,
+  "distinctEnteringPlateau": 10000,
+  "distinctAuthenticatedProgress": 8493,
+  "identitiesProgressingByMinute": {
+    "0": 8287,
+    "1": 1104,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "offeredJourneysPerSecond": 0,
+  "measuredWindowRequestSpanSeconds": 64.011,
+  "measuredHTTPRequestsPerSecond": 477.325,
+  "successfulConfirmationsPerSecond": 12.7,
+  "completedJourneysPerSecond": 148.806,
+  "peakInFlightHttp": 1319,
+  "peakInFlightApproximate": false,
+  "confirmationsByMinute": {
+    "0": 4245,
+    "1": 326,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "unexpectedErrorRate": 2.9e-05,
+  "errorsByClass": {
+    "http-502": 1,
+    "transport": 4
+  },
+  "counts": {
+    "warmup": {
+      "started:account": 6584,
+      "requests": 84150,
+      "started:discover": 23040,
+      "started:book": 3291,
+      "completed:account": 5856,
+      "completed:discover": 18007,
+      "confirmations": 2067,
+      "conflicts": 568,
+      "completed:book": 1806
+    },
+    "measured": {
+      "confirmations": 4572,
+      "started:discover": 39673,
+      "completed:discover": 40223,
+      "requests": 171837,
+      "completed:account": 11396,
+      "completed:book": 1951,
+      "started:account": 11334,
+      "started:book": 5668,
+      "conflicts": 1138,
+      "errors": 5
+    },
+    "all": {}
+  },
+  "routeLatencies": {
+    "events/success": {
+      "samples": 39673,
+      "p95Ms": 5.245,
+      "p99Ms": 10.519
+    },
+    "issuance/success": {
+      "samples": 1951,
+      "p95Ms": 13519.0,
+      "p99Ms": 15780.0
+    },
+    "tickets/success": {
+      "samples": 19099,
+      "p95Ms": 7.412,
+      "p99Ms": 13.786
+    },
+    "detail/success": {
+      "samples": 39924,
+      "p95Ms": 5.373,
+      "p99Ms": 10.299
+    },
+    "availability/success": {
+      "samples": 45849,
+      "p95Ms": 1019.053,
+      "p99Ms": 1202.734
+    },
+    "bookings/success": {
+      "samples": 11334,
+      "p95Ms": 1014.759,
+      "p99Ms": 1209.691
+    },
+    "booking/success": {
+      "samples": 5694,
+      "p95Ms": 1016.276,
+      "p99Ms": 1192.622
+    },
+    "confirm/success": {
+      "samples": 4566,
+      "p95Ms": 1073.836,
+      "p99Ms": 1288.249
+    },
+    "hold/success": {
+      "samples": 4555,
+      "p95Ms": 1051.267,
+      "p99Ms": 1258.542
+    },
+    "hold/conflict": {
+      "samples": 1138,
+      "p95Ms": 1068.104,
+      "p99Ms": 1288.448
+    },
+    "confirm/error": {
+      "samples": 2,
+      "p95Ms": 276.111,
+      "p99Ms": 276.111
+    },
+    "detail/error": {
+      "samples": 1,
+      "p95Ms": 8.486,
+      "p99Ms": 8.486
+    },
+    "booking/error": {
+      "samples": 1,
+      "p95Ms": 11.135,
+      "p99Ms": 11.135
+    },
+    "availability/error": {
+      "samples": 1,
+      "p95Ms": 11.734,
+      "p99Ms": 11.734
+    }
+  },
+  "reconciliation": {
+    "run": "cache10000",
+    "bookings": 6640,
+    "tickets": 6640,
+    "ticketLagP95Ms": 20126.133,
+    "activeHolds": 275,
+    "violations": {
+      "duplicate_confirmed_seats": 0,
+      "duplicate_live_holds": 0,
+      "live_hold_pointer_mismatches": 0,
+      "sold_seats_without_matching_booking": 0,
+      "bookings_without_matching_sold_seat": 0,
+      "booking_hold_mismatches": 0,
+      "missing_tickets": 0,
+      "extra_tickets": 0,
+      "duplicate_tickets": 0,
+      "ticket_owner_or_seat_mismatches": 0,
+      "unpublished_or_missing_outbox": 0
+    },
+    "drainSeconds": 14.485,
+    "passed": true
+  }
+}
