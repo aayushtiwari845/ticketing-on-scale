@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: ticket
+  config:
+    import: classpath:platform.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ticket}
+    username: ${DB_USER:ticket}
+    password: ${DB_PASSWORD:ticket-local}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:6}
+      minimum-idle: 1
+      connection-timeout: 2000
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    username: ${RABBIT_USER:lastcall}
+    password: ${RABBIT_PASSWORD:lastcall-local}
+    connection-timeout: 2s
+    listener:
+      simple:
+        auto-startup: ${TICKET_CONSUMER_ENABLED:true}
+        acknowledge-mode: manual
+        prefetch: 24
+        concurrency: 2
+        missing-queues-fatal: false
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
