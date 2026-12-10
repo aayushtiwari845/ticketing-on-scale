@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lastcall:BookingConfirmed.v1",
+  "title": "BookingConfirmed.v1",
+  "type": "object",
+  "required": ["type", "eventId", "bookingId", "showId", "seatId", "owner", "confirmedAt", "runId"],
+  "properties": {
+    "type": { "const": "BookingConfirmed.v1" },
+    "eventId": { "type": "string", "format": "uuid" },
+    "bookingId": { "type": "string", "format": "uuid" },
+    "showId": { "type": "string", "format": "uuid" },
+    "seatId": { "type": "string", "maxLength": 80 },
+    "owner": { "type": "string", "maxLength": 120 },
+    "confirmedAt": { "type": "string", "format": "date-time" },
+    "runId": { "type": "string", "maxLength": 80 }
+  }
+}
