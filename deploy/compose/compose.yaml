@@ -35,6 +35,7 @@ services:
       - ../../observability/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
     ports:
       - "127.0.0.1:15672:15672"
+      - "127.0.0.1:5673:5672"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 5s
@@ -121,6 +122,8 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: lastcall-local
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
     volumes:
       - ../../observability/provisioning:/etc/grafana/provisioning:ro
       - ../../observability/dashboards:/var/lib/grafana/dashboards:ro
