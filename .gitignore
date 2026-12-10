@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+playwright-report/
+test-results/
+.local/
+evidence/runs/
+*.log
+*.pem
+.env
+.idea/
+.vscode/
