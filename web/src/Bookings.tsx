@@ -35,8 +35,8 @@ function TicketView({ id, token }: { id: string; token: string }) {
   }, [id, token, refresh]);
   return ticket ? <div className="ticket" aria-label="Issued ticket"><p className="eyebrow">TICKET READY</p>
     <h3>{ticket.seatId}</h3><span className="muted">Ticket ID</span><code>{ticket.id}</code>
-  </div> : <div className="ticket">
-    <h3 role="status">Preparing ticket</h3>
+  </div> : <div className="ticket" aria-live="polite">
+    <h3>Preparing ticket</h3>
     <p>{paused ? 'Automatic checks ended. Refresh to check again.' : 'Your booking is confirmed. We’ll check again automatically.'}</p>
     {error && <p className="error" role="alert">{error}</p>}
     <button className="secondary" onClick={() => setRefresh(value => value + 1)}>Refresh ticket</button>
