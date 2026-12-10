@@ -98,6 +98,11 @@ class AllocationTest {
             var fresh = post(path, jwt, "fresh-key", "");
             assertThat(fresh.statusCode()).isEqualTo(200);
             assertThat(fresh.body()).isEqualTo(replay.body());
+            var status = HTTP.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/holds/" + hold))
+                .header("Authorization", "Bearer " + jwt).GET().build(), HttpResponse.BodyHandlers.ofString());
+            assertThat(status.statusCode()).isEqualTo(200);
+            assertThat(json.readTree(status.body()).get("state").asString()).isEqualTo("CONFIRMED");
+            assertThat(json.readTree(status.body()).get("bookingId").asString()).isEqualTo(id(replay.body()).toString());
             assertThat(db.sql("SELECT id FROM bookings WHERE event_id=?").param(event).query(UUID.class).single())
                 .isEqualTo(id(replay.body()));
         }
