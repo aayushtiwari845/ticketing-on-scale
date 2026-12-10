@@ -6,5 +6,7 @@
   <modules>
     <module>services/platform</module>
     <module>services/booking</module>
+    <module>services/catalog</module>
+    <module>services/ticket</module>
   </modules>
 </project>
