@@ -1,0 +1,22 @@
+{
+  "run": "history-improved",
+  "bookings": 12000,
+  "tickets": 12000,
+  "ticketLagP95Ms": 143601.024,
+  "activeHolds": 0,
+  "violations": {
+    "duplicate_confirmed_seats": 0,
+    "duplicate_live_holds": 0,
+    "live_hold_pointer_mismatches": 0,
+    "sold_seats_without_matching_booking": 0,
+    "bookings_without_matching_sold_seat": 0,
+    "booking_hold_mismatches": 0,
+    "missing_tickets": 0,
+    "extra_tickets": 0,
+    "duplicate_tickets": 0,
+    "ticket_owner_or_seat_mismatches": 0,
+    "unpublished_or_missing_outbox": 0
+  },
+  "drainSeconds": 89.518,
+  "passed": true
+}

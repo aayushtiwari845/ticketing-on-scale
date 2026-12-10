@@ -1,0 +1,59 @@
+{
+  "run": "history-improved",
+  "events": 12000,
+  "firstPublish": "2026-12-10T08:38:59.660975+00:00",
+  "latestPublishAtCapture": "2026-12-10T08:40:00.028054+00:00",
+  "firstMinuteEvents": 3616,
+  "firstMinuteEventsPerSecond": 60.267,
+  "secondsSinceFirstPublish": 60.415579,
+  "fiveSecondBuckets": [
+    {
+      "elapsed": 0,
+      "count": 576
+    },
+    {
+      "elapsed": 5,
+      "count": 624
+    },
+    {
+      "elapsed": 10,
+      "count": 368
+    },
+    {
+      "elapsed": 15,
+      "count": 352
+    },
+    {
+      "elapsed": 20,
+      "count": 256
+    },
+    {
+      "elapsed": 25,
+      "count": 352
+    },
+    {
+      "elapsed": 30,
+      "count": 144
+    },
+    {
+      "elapsed": 35,
+      "count": 352
+    },
+    {
+      "elapsed": 40,
+      "count": 192
+    },
+    {
+      "elapsed": 45,
+      "count": 272
+    },
+    {
+      "elapsed": 50,
+      "count": 112
+    },
+    {
+      "elapsed": 55,
+      "count": 16
+    }
+  ]
+}
