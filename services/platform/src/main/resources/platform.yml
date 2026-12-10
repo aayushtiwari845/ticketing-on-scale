@@ -1,0 +1,35 @@
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: ${JWT_PUBLIC_KEY:file:./.local/keys/public.pem}
+server:
+  shutdown: graceful
+  max-http-request-header-size: 12KB
+  tomcat:
+    connection-timeout: 5s
+    threads:
+      max: 96
+app:
+  issuer: ${JWT_ISSUER:urn:lastcall:local}
+  audience: ${JWT_AUDIENCE:lastcall-api}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+logging:
+  structured:
+    format:
+      console: logstash
