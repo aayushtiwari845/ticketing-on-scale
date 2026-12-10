@@ -33,7 +33,8 @@ def summarize(folder):
     progress = defaultdict(set)
     workers = set()
     started = set()
-    for line in (folder / "progress.log").read_text(encoding="utf-8", errors="replace").splitlines():
+    log = folder / "progress.log"
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if log.is_file() else []:
         match = re.search(r"\bprogress (\d+) (synthetic-\d+)\b", line)
         if match:
             progress[int(match[1])].add(match[2])
@@ -43,13 +44,17 @@ def summarize(folder):
         registered = re.search(r"\bstarted (synthetic-\d+)\b", line)
         if registered:
             started.add(registered[1])
+    if not raw.is_file():
+        return {"passed": False, "checks": {"rawMetricsAvailable": False},
+                "measuredHTTPRequestsPerSecond": 0, "distinctAuthenticatedProgress": 0,
+                "successfulConfirmationsPerSecond": 0}
     with gzip.open(raw, "rt", encoding="utf-8") as stream:
         for line in stream:
             item = json.loads(line)
             if item["type"] != "Point":
                 continue
             metric, data = item["metric"], item["data"]
-            tags, value = data["tags"], data["value"]
+            tags, value = data.get("tags") or {}, data["value"]
             phase = tags.get("phase")
             if metric == "vus" and first_start is not None:
                 second = timestamp(data["time"]) - first_start

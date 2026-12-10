@@ -1,5 +1,6 @@
 """Create immutable evidence for one outside-kind k6 stage."""
 import argparse
+from base64 import urlsafe_b64decode
 from datetime import datetime, timezone
 import json
 import os
@@ -80,9 +81,23 @@ def main():
     parser.add_argument("--seed", type=int, default=271)
     parser.add_argument("--k6", default=os.environ.get("K6", "k6"))
     parser.add_argument("--kind", action="store_true")
+    parser.add_argument("--ticket-outage-seconds", type=int, default=0)
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", args.run) or not 1 <= args.vus <= 12000 or args.warm < 1 or args.measure < 60:
         parser.error("Invalid run ID, users or duration")
+    if args.ticket_outage_seconds and (not args.kind or not args.rate or not 5 <= args.ticket_outage_seconds <= args.measure - 45):
+        parser.error("Outage requires an independent fixed-rate kind run and at least 45 unaffected seconds")
+
+    credentials = ROOT / ".local" / "credentials.json"
+    if not credentials.exists():
+        parser.error("Generate the synthetic credentials with node scripts/credentials.mjs")
+    identities = json.loads(credentials.read_text(encoding="utf-8"))
+    if len(identities) < args.vus or len({row["subject"] for row in identities}) != len(identities):
+        parser.error("Credentials must contain enough distinct subjects")
+    needed_until = time.time() + args.warm + args.measure + 90
+    claims = (json.loads(urlsafe_b64decode(item["token"].split(".")[1] + "===")) for item in identities)
+    if any(claim["exp"] <= needed_until for claim in claims):
+        parser.error("Synthetic credentials expire before the planned workload ends")
 
     sha = output(["git", "rev-parse", "HEAD"])
     folder = ROOT / "evidence" / "runs" / sha / args.run
@@ -108,7 +123,7 @@ def main():
         "wslLimits": (Path.home() / ".wslconfig").read_text(encoding="utf-8", errors="replace")
           if windows and (Path.home() / ".wslconfig").is_file() else None,
         "dockerEngineLimits": safe_output(["docker", "info", "--format", "{{.NCPU}} CPUs, {{.MemTotal}} bytes, {{.OSType}}"]),
-        "idle": before}
+        "idle": before, "diskFreeBytes": psutil.disk_usage(str(ROOT)).free}
     command([sys.executable, "scripts/fixtures.py", "all", "--run", args.run,
              "--sections", str(args.sections), *kind])
     shutil.copy(ROOT / ".local" / f"{args.run}-shows.json", folder / "shows.json")
@@ -116,20 +131,41 @@ def main():
               "--console-output", str(folder / "progress.log"), "perf/journeys.js"]
     plan = {"RUN_ID": args.run, "VUS": str(args.vus), "RATE": str(args.rate),
             "WARMUP_S": str(args.warm), "MEASURE_S": str(args.measure), "WORKLOAD_SEED": str(args.seed)}
+    if args.ticket_outage_seconds:
+        plan["TICKET_OUTAGE"] = "1"
     runner[-1:-1] = [option for name, value in plan.items() for option in ("-e", f"{name}={value}")]
     env = dict(os.environ, **plan)
     data = {"commit": sha, "run": args.run, "generatorVersion": version, "generatorLocation": "host, outside kind",
         "targetVUs": args.vus, "rate": args.rate, "warmupSeconds": args.warm, "measureSeconds": args.measure,
         "kind": args.kind, "sectionsPerShow": args.sections, "imageIDs": images, "deployments": spec, "host": host,
-        "command": runner, "parameters": plan, "baseUrl": env.get("BASE_URL", "http://127.0.0.1:8080")}
+        "command": runner, "parameters": plan, "ticketOutageSeconds": args.ticket_outage_seconds, "baseUrl": env.get("BASE_URL", "http://127.0.0.1:8080")}
     (folder / "environment.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(f"Measuring {args.run} · {folder}", flush=True)
     start = time.time()
     stop = threading.Event()
+    def ticket_outage():
+        if stop.wait(args.warm + 15):
+            return
+        with (folder / "ticket-outage.log").open("w", encoding="utf-8") as control:
+            try:
+                command(kubectl + ["scale", "deployment/ticket", "--replicas=0"], stdout=control, stderr=control)
+                command(kubectl + ["wait", "--for=delete", "pod", "-l", "app=ticket", "--timeout=30s"],
+                        stdout=control, stderr=control)
+                control.write(f"worker stopped {time.time()}\n")
+                control.flush()
+                stop.wait(args.ticket_outage_seconds)
+            finally:
+                command(kubectl + ["scale", "deployment/ticket", "--replicas=1"], stdout=control, stderr=control)
+                control.write(f"worker restart requested {time.time()}\n")
+                control.flush()
+
     with (folder / "resources.jsonl").open("w", encoding="utf-8") as resources, (folder / "k6.log").open("w", encoding="utf-8") as log:
         proc = subprocess.Popen(runner, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
         monitor = threading.Thread(target=sample, args=(psutil.Process(proc.pid), resources, stop), daemon=True)
         monitor.start()
+        outage = threading.Thread(target=ticket_outage) if args.ticket_outage_seconds else None
+        if outage:
+            outage.start()
         try:
             status = proc.wait()
         except KeyboardInterrupt:
@@ -138,6 +174,8 @@ def main():
         finally:
             stop.set()
             monitor.join(timeout=3)
+            if outage:
+                outage.join()
     ended = time.time()
     (folder / "k6-exit.txt").write_text(str(status), encoding="utf-8")
     (folder / "timing.json").write_text(json.dumps({"started": datetime.fromtimestamp(start, timezone.utc).isoformat(),

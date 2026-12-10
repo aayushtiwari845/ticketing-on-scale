@@ -35,12 +35,13 @@ const stage = offered ? {
   stages: [{ target, duration: warm + 's' }, { target, duration: measured + 's' }], gracefulRampDown: '0s', gracefulStop: '20s',
 };
 const reads = ['events', 'detail', 'availability', 'bookings', 'booking', 'tickets'];
+const gate = threshold => ({ threshold, abortOnFail: !__ENV.TICKET_OUTAGE, delayAbortEval: (warm + 60) + 's' });
 const thresholds = Object.fromEntries(reads.map(route => [
-  'route_latency{route:' + route + ',phase:measured,outcome:success}', [ 'p(95)<=300' ],
+  'route_latency{route:' + route + ',phase:measured,outcome:success}', [gate('p(95)<=300')],
 ]));
-for (const route of ['hold', 'confirm']) thresholds['route_latency{route:' + route + ',phase:measured,outcome:success}'] = ['p(95)<=750'];
+for (const route of ['hold', 'confirm']) thresholds['route_latency{route:' + route + ',phase:measured,outcome:success}'] = [gate('p(95)<=750')];
 thresholds['unexpected_error{phase:measured}'] = [{ threshold: 'rate<0.01', abortOnFail: true, delayAbortEval: (warm + 60) + 's' }];
-thresholds['ticket_issuance_ms{phase:measured}'] = ['p(95)<=5000'];
+thresholds['ticket_issuance_ms{phase:measured}'] = [gate('p(95)<=5000')];
 thresholds['confirm_success{phase:measured}'] = ['count>0'];
 thresholds['fresh_inventory_exhausted{phase:measured}'] = [{ threshold: 'count==0', abortOnFail: true }];
 if (offered) thresholds.dropped_iterations = ['count==0'];
